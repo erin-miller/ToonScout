@@ -111,7 +111,6 @@ const connectWebSocket = () => {
 
     socket.addEventListener('error', error => {
       debug(port, `socket error: ${String(error)}`)
-      cleanupWebSocket(port)
     })
 
     socket.addEventListener('close', () => {
