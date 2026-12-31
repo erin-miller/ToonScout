@@ -116,7 +116,6 @@ const connectWebSocket = () => {
     socket.addEventListener('close', () => {
       debug(port, 'socket closed')
       cleanupWebSocket(port)
-      updateConnectionStatus()
       if (!isOpenSockets()) {
         debug('global', 'no open sockets, stopping continuous requests')
         stopContinuousRequests()
