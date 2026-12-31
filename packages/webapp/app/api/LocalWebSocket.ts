@@ -111,15 +111,13 @@ const connectWebSocket = () => {
 
     socket.addEventListener('error', error => {
       debug(port, `socket error: ${String(error)}`)
-      cleanupWebSocket(port)
     })
 
     socket.addEventListener('close', () => {
       debug(port, 'socket closed')
       cleanupWebSocket(port)
-      updateConnectionStatus()
-      if (active.length === 0) {
-        debug('global', 'no active ports, stopping continuous requests')
+      if (!isOpenSockets()) {
+        debug('global', 'no open sockets, stopping continuous requests')
         stopContinuousRequests()
       }
     })
@@ -148,11 +146,9 @@ function startContinuousRequests() {
     Object.entries(sockets).forEach(([p, socket]) => {
       const port = Number(p)
 
-      if (socket && socket.readyState === WebSocket.OPEN) {
+      if (socket?.readyState === WebSocket.OPEN) {
         debug(port, 'sending periodic request')
         socket.send(JSON.stringify({ request: 'all' }))
-      } else {
-        debug(port, `skipping request (state=${socket?.readyState})`)
       }
     })
   }, REQ_INTERVAL)
@@ -160,7 +156,6 @@ function startContinuousRequests() {
 
 function stopContinuousRequests() {
   if (!contReqInterval) {
-    debug('global', 'continuous requests not running')
     return
   }
 
@@ -194,4 +189,8 @@ function initAuthToken() {
   return Array.from({ length })
     .map(() => characters[Math.floor(Math.random() * characters.length)])
     .join('')
+}
+
+function isOpenSockets() {
+  return Object.values(sockets).some(socket => socket?.readyState === WebSocket.OPEN)
 }
