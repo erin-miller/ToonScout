@@ -193,10 +193,5 @@ function initAuthToken() {
 }
 
 function isOpenSockets() {
-  Object.entries(sockets).forEach(([_p, socket]) => {
-    if (socket?.readyState === WebSocket.OPEN) {
-      return true
-    }
-  })
-  return false
+  return Object.values(sockets).some(socket => socket?.readyState === WebSocket.OPEN)
 }
